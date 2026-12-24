@@ -55,5 +55,5 @@ El código está en el archivo `codigo` dentro de este repositorio.
 
 ---
 
-**Desarrollado por:** Taller Escolar de Robótica **NeoBotics** — Escuela Algarrobal, Colina.  
+**Desarrollado por:** Taller Escolar de Robótica **NeoBotics** 
 **Web:** [neobotics-online.github.io](https://neobotics-online.github.io)
