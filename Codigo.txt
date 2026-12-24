@@ -1,0 +1,132 @@
+#include <Arduino.h>
+#include <avr/pgmspace.h>
+
+// Frecuencias (octavas 4 y 5)
+#define NOTE_C4  262
+#define NOTE_D4  294
+#define NOTE_E4  330
+#define NOTE_F4  349
+#define NOTE_FS4 370
+#define NOTE_G4  392
+#define NOTE_A4  440
+#define NOTE_AS4 466
+#define NOTE_B4  494
+#define NOTE_C5  523
+#define NOTE_D5  587
+#define NOTE_E5  659
+#define NOTE_F5  698
+#define NOTE_G5  784
+#define NOTE_A5  880
+#define REST     0
+
+// Pines en Arduino UNO: LEDs del 11 al 4, buzzer en el 3
+const uint8_t ledPins[] = {11, 10, 9, 8, 7, 6, 5, 4};
+const uint8_t numLeds = sizeof(ledPins) / sizeof(ledPins[0]);
+const uint8_t BUZZER_PIN = 3;
+
+const int bpm = 138;
+
+// Melodía extendida en PROGMEM (estrofa + coro + cierre)
+const int melody[] PROGMEM = {
+  // 1. Estrofa: Dashing through the snow...
+  NOTE_C4, NOTE_F4, NOTE_G4, NOTE_A4, NOTE_A4,
+  NOTE_A4, NOTE_A4, NOTE_A4, NOTE_G4, NOTE_F4, NOTE_C4,
+  NOTE_C4, NOTE_G4, NOTE_A4, NOTE_AS4, NOTE_AS4,
+  NOTE_AS4, NOTE_A4, NOTE_G4, NOTE_A4, NOTE_G4, NOTE_D4,
+
+  // 2. Estrofa: Bells on bobtail ring...
+  NOTE_D4, NOTE_G4, NOTE_A4, NOTE_B4, NOTE_B4,
+  NOTE_B4, NOTE_A4, NOTE_G4, NOTE_A4, NOTE_C5,
+  NOTE_C5, NOTE_B4, NOTE_A4, NOTE_G4, NOTE_A4, NOTE_G4, NOTE_E4,
+
+  // 3. Coro: Jingle bells...
+  NOTE_E5, NOTE_E5, NOTE_E5,
+  NOTE_E5, NOTE_E5, NOTE_E5,
+  NOTE_E5, NOTE_G5, NOTE_C5, NOTE_D5, NOTE_E5,
+  NOTE_F5, NOTE_F5, NOTE_F5, NOTE_F5,
+  NOTE_F5, NOTE_E5, NOTE_E5, NOTE_E5, NOTE_E5,
+  NOTE_E5, NOTE_D5, NOTE_D5, NOTE_E5, NOTE_D5, NOTE_G5,
+
+  // 4. Cierre
+  NOTE_E5, NOTE_E5, NOTE_E5,
+  NOTE_E5, NOTE_E5, NOTE_E5,
+  NOTE_E5, NOTE_G5, NOTE_C5, NOTE_D5, NOTE_E5,
+  NOTE_F5, NOTE_F5, NOTE_F5, NOTE_F5,
+  NOTE_F5, NOTE_E5, NOTE_E5, NOTE_E5, NOTE_E5,
+  NOTE_G5, NOTE_G5, NOTE_F5, NOTE_D5, NOTE_C5, REST
+};
+
+const uint8_t durations[] PROGMEM = {
+  8, 8, 8, 4, 4,
+  8, 8, 8, 8, 4, 4,
+  8, 8, 8, 4, 4,
+  8, 8, 8, 8, 4, 2,
+
+  8, 8, 8, 4, 4,
+  8, 8, 8, 8, 2,
+  8, 8, 8, 8, 8, 4, 2,
+
+  8, 8, 4,
+  8, 8, 4,
+  8, 8, 8, 8, 2,
+  8, 8, 8, 8,
+  8, 8, 8, 4, 8,
+  8, 8, 8, 8, 4, 4,
+
+  8, 8, 4,
+  8, 8, 4,
+  8, 8, 8, 8, 2,
+  8, 8, 8, 8,
+  8, 8, 8, 4, 8,
+  8, 8, 8, 8, 2, 4
+};
+
+const int totalNotes = sizeof(melody) / sizeof(melody[0]);
+
+void apagarLeds() {
+  for (uint8_t i = 0; i < numLeds; i++) {
+    digitalWrite(ledPins[i], LOW);
+  }
+}
+
+void setup() {
+  for (uint8_t i = 0; i < numLeds; i++) {
+    pinMode(ledPins[i], OUTPUT);
+  }
+  pinMode(BUZZER_PIN, OUTPUT);
+  apagarLeds();
+}
+
+void loop() {
+  unsigned long wholeNote = (60000UL * 4UL) / bpm;
+
+  for (int i = 0; i < totalNotes; i++) {
+    int freq = pgm_read_word_near(melody + i);
+    uint8_t durDiv = pgm_read_byte_near(durations + i);
+    unsigned long dur = wholeNote / durDiv;
+
+    apagarLeds();
+
+    // Recorrido 11 -> 4 en cada nota
+    uint8_t idx = i % numLeds;
+    digitalWrite(ledPins[idx], HIGH);
+
+    if (freq > 0) {
+      // Encendido extra según altura de nota para cubrir más LEDs
+      uint8_t extra = map(freq, NOTE_C4, NOTE_A5, 0, numLeds - 1);
+      extra = constrain(extra, 0, numLeds - 1);
+      digitalWrite(ledPins[extra], HIGH);
+
+      tone(BUZZER_PIN, freq);
+      delay(dur * 0.85);
+      noTone(BUZZER_PIN);
+    } else {
+      delay(dur * 0.85);
+    }
+
+    apagarLeds();
+    delay(dur * 0.15);
+  }
+
+  delay(2000);
+}
