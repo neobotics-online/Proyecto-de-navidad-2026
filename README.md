@@ -36,7 +36,7 @@ Pensado para que cualquier estudiante o principiante pueda armarlo, entender có
 2. Conecta el Arduino UNO por USB y selecciona:
    * **Placa:** `Arduino Uno`
    * **Puerto:** el puerto `COM` (Windows) o `/dev/ttyUSB*` / `/dev/ttyACM*` (Linux) que corresponda a tu placa.
-3. Abre el archivo `.ino` de este repositorio (o pega el código en un sketch nuevo).
+3. Abre el archivo `codigo` de este repositorio (o copia su contenido en un sketch nuevo).
 4. Haz clic en **Subir (Upload)** y disfruta la música y las luces.
 
 ---
@@ -49,11 +49,9 @@ Pensado para que cualquier estudiante o principiante pueda armarlo, entender có
 
 ---
 
-## 💡 Ideas para mejorar el proyecto
+## 📄 Código
 
-* Agregar un pulsador para pausar la melodía o cambiar de villancico.
-* Modificar la variable `bpm` en el código para hacer la canción más rápida o más lenta.
-* Invertir el orden del arreglo `ledPins` (`4` al `11`) para cambiar la dirección del efecto visual.
+El código está en el archivo `codigo` dentro de este repositorio.
 
 ---
 
